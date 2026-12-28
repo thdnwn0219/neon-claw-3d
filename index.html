@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEON CLAW 3D — 아두이노 조종기 3D 인형뽑기</title>
+  <script type="module" crossorigin src="./assets/index-DdeHSMkx.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DhWJY2mI.css">
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <!-- =========================================================
+       TOP FLOATING ARCADE HUD (Clean, Single-Line, Zero Clutter)
+       ========================================================= -->
+  <header class="hud-top">
+    <!-- Left: Brand + Live Arduino Hardware Pill -->
+    <div class="hud-group hud-left">
+      <div class="brand-chip">
+        <span class="brand-spark"></span>
+        <span class="brand-title">NEON CLAW <em>3D</em></span>
+      </div>
+      <button id="hwStatusBtn" class="glass-btn hw-btn" title="아두이노 조종기 연결 및 보정">
+        <span id="hwDot" class="live-dot"></span>
+        <span id="hwLabel">조종기 대기</span>
+        <span id="hwHz" class="mono-chip">0Hz</span>
+      </button>
+    </div>
+
+    <!-- Center: Precision Beveled Arcade Scoreboard -->
+    <div class="scoreboard">
+      <div class="sb-cell">
+        <span class="sb-label">CREDIT</span>
+        <span id="hudCredits" class="sb-val gold">05</span>
+      </div>
+      <div class="sb-divider"></div>
+      <div class="sb-cell sb-timer-cell">
+        <div class="timer-ring-wrap">
+          <svg class="timer-ring" viewBox="0 0 36 36">
+            <circle class="ring-bg" cx="18" cy="18" r="15" />
+            <circle id="timerRingArc" class="ring-fg" cx="18" cy="18" r="15" />
+          </svg>
+          <span id="hudTimer" class="ring-val">35</span>
+        </div>
+      </div>
+      <div class="sb-divider"></div>
+      <div class="sb-cell">
+        <span class="sb-label">SCORE</span>
+        <span id="hudScore" class="sb-val pink">0</span>
+      </div>
+      <div class="sb-divider"></div>
+      <button id="openCollectionBtn" class="sb-cell sb-btn" title="획득 수량 상세 내역 열기">
+        <span class="sb-label">획득</span>
+        <span id="hudDex" class="sb-val green">0개</span>
+      </button>
+    </div>
+
+    <!-- Right: Camera Bar + Rigging Studio + Quick Settings -->
+    <div class="hud-group hud-right">
+      <div class="seg-bar" id="camButtons" title="시점 전환 (K 클릭 / 1~4)">
+        <button class="seg active" data-cam="0">정면</button>
+        <button class="seg" data-cam="1">측면</button>
+        <button class="seg" data-cam="2">탑뷰</button>
+        <button class="seg" data-cam="3">추적</button>
+      </div>
+
+      <button id="riggingBtn" class="glass-btn rig-trigger" title="사장님 확률 조작 설정">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" />
+          <line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" />
+          <line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" />
+        </svg>
+        <span id="rigBadgeText">확률 12%</span>
+      </button>
+
+      <button id="settingsBtn" class="glass-btn icon-only" title="사운드 · 연출 · 리필 설정">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       LEFT TELEMETRY RAIL: REAL-TIME CLAW SOLENOID TORQUE & PITY
+       ========================================================= -->
+  <aside class="telemetry-rail" aria-label="집게 솔레노이드 장력 게이지">
+    <div class="rail-title">TORQUE</div>
+    <div class="torque-track">
+      <div id="torqueFill" class="torque-fill" style="height: 45%"></div>
+      <div class="torque-ticks"></div>
+    </div>
+    <div id="torquePct" class="torque-pct">READY</div>
+
+    <div id="pitySection" class="pity-box" title="천장(확정 풀파워) 누적 게이지">
+      <div class="pity-label">천장</div>
+      <div id="pityPips" class="pity-pips"></div>
+      <div id="pityNum" class="pity-num">0/5</div>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       OPERATOR RIGGING PANEL ("사장님 확률 조작")
+       ========================================================= -->
+  <aside id="riggingPopover" class="panel panel-right hidden">
+    <div class="panel-head">
+      <div class="panel-title-wrap">
+        <span class="panel-accent pink"></span>
+        <strong>사장님 확률 조작 패널</strong>
+      </div>
+      <button id="closeRiggingBtn" class="x-btn" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="panel-body">
+      <div class="preset-grid" id="rigPresetGrid">
+        <button class="preset-card" data-preset="generous">
+          <span class="pc-name">혜자방</span>
+          <span class="pc-meta">50% · 천장 3회</span>
+        </button>
+        <button class="preset-card active" data-preset="realistic">
+          <span class="pc-name">현실 뽑기방</span>
+          <span class="pc-meta">12% · 천장 7회</span>
+        </button>
+        <button class="preset-card" data-preset="evil">
+          <span class="pc-name">악질 사장님</span>
+          <span class="pc-meta">3% · 천장 12회 극악</span>
+        </button>
+        <button class="preset-card" data-preset="pure">
+          <span class="pc-name">리얼물리</span>
+          <span class="pc-meta">조작 OFF · 순수실력</span>
+        </button>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>풀파워 당첨 확률</span>
+            <strong id="valPowerChance">12%</strong>
+          </div>
+          <input type="range" id="slPowerChance" min="0" max="100" step="1" value="12" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>천장 확정 횟수 (연속 실패 보장)</span>
+            <strong id="valPityLimit">7회</strong>
+          </div>
+          <input type="range" id="slPityLimit" min="0" max="12" step="1" value="7" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>약한 집게 버팀력 (힘 풀림 전 유지)</span>
+            <strong id="valWeakHold">25%</strong>
+          </div>
+          <input type="range" id="slWeakHold" min="10" max="80" step="5" value="25" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>집게 휘청임 강도 (진자 반동)</span>
+            <strong id="valClawSway">115%</strong>
+          </div>
+          <input type="range" id="slClawSway" min="30" max="170" step="5" value="115" />
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-label">힘 풀림 타이밍 패턴</div>
+        <div class="slip-tabs" id="slipPatternTabs">
+          <button class="slip-tab active" data-pattern="random">랜덤(리얼)</button>
+          <button class="slip-tab" data-pattern="lift">상승 중</button>
+          <button class="slip-tab" data-pattern="transit">이동 중</button>
+          <button class="slip-tab" data-pattern="chute_edge">출구 코앞</button>
+        </div>
+      </div>
+
+      <div class="rig-footer">
+        <label class="toggle-line">
+          <input type="checkbox" id="chkBlindPity" />
+          <span>천장 게이지 숨기기 (블라인드 모드)</span>
+        </label>
+        <button id="cheatPowerBtn" class="cheat-btn">다음 1판 풀파워 예약 (사장님 치트)</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       QUICK SETTINGS & TOOLS POPOVER
+       ========================================================= -->
+  <aside id="settingsPopover" class="panel panel-settings hidden">
+    <div class="panel-head">
+      <div class="panel-title-wrap">
+        <span class="panel-accent cyan"></span>
+        <strong>환경 · 연출 설정</strong>
+      </div>
+      <button id="closeSettingsBtn" class="x-btn" aria-label="닫기">✕</button>
+    </div>
+    <div class="panel-body">
+      <div class="toggle-list">
+        <label class="switch-row">
+          <span>실사 접촉 음영 (GTAO)</span>
+          <input type="checkbox" id="chkGtao" checked />
+        </label>
+        <label class="switch-row">
+          <span>레이저 조준 가이드</span>
+          <input type="checkbox" id="chkLaser" checked />
+        </label>
+        <label class="switch-row">
+          <span>강화유리 반사 표현</span>
+          <input type="checkbox" id="chkGlass" checked />
+        </label>
+        <label class="switch-row">
+          <span>아케이드 효과음 (SFX)</span>
+          <input type="checkbox" id="chkSfx" checked />
+        </label>
+        <label class="switch-row">
+          <span>도쿄 아케이드 BGM</span>
+          <input type="checkbox" id="chkBgm" />
+        </label>
+        <label class="switch-row">
+          <span>무제한 플레이 타이머</span>
+          <input type="checkbox" id="freePlayTimer" />
+        </label>
+      </div>
+      <div class="btn-row">
+        <button id="restockBtn" class="solid-btn pink-grad">랜덤 과자·상자 리필 (E)</button>
+        <button id="addCoinBtn" class="solid-btn gold-grad">코인 투입 +1 (A)</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       ARDUINO HARDWARE & KEYMAP POPOVER
+       ========================================================= -->
+  <aside id="hwPopover" class="panel panel-left hidden">
+    <div class="panel-head">
+      <div class="panel-title-wrap">
+        <span class="panel-accent green"></span>
+        <strong>Funduino Joystick Shield V1.A</strong>
+      </div>
+      <button id="closeHwPopover" class="x-btn" aria-label="닫기">✕</button>
+    </div>
+    <div class="panel-body">
+      <div class="meta-row">
+        <span>브릿지 모드</span>
+        <strong id="hwModeText">-</strong>
+      </div>
+      <div class="meta-row">
+        <span>시리얼 포트</span>
+        <select id="portSelect" class="mini-select"></select>
+      </div>
+      <div class="meta-row">
+        <span>중립 보정값</span>
+        <strong id="calText">512, 512</strong>
+      </div>
+      <div class="btn-row">
+        <button id="hwConnectBtn" class="solid-btn blue-grad">연결</button>
+        <button id="hwCalBtn" class="solid-btn subtle">중립 보정 (c)</button>
+      </div>
+      <div class="check-row">
+        <label><input type="checkbox" id="invertX" /> X축 반전</label>
+        <label><input type="checkbox" id="invertY" /> Y축 반전</label>
+      </div>
+      <div class="keymap-mini">
+        <div><span>스틱 X/Y</span> 크레인 이동 (WASD / 방향키)</div>
+        <div><span>C (아래 노랑)</span> 집게 내리기 / 중간 잡기 (Space)</div>
+        <div><span>A (위 노랑)</span> 코인 투입 +1 (Enter)</div>
+        <div><span>B / D (파랑)</span> 카메라 회전 / 측면·정면 (E / Q)</div>
+        <div><span>K (스틱 클릭)</span> 시점 순환 (V / 1~4)</div>
+        <div><span>F (작은 좌)</span> 집게 3발 회전 (R)</div>
+        <div><span>E (작은 우)</span> 인형 리필 · 길게=중립보정 (T)</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       BOTTOM-LEFT LIVE CAUGHT QUANTITY TRACKER ("잡으면 수량 표시")
+       ========================================================= -->
+  <section id="caughtHud" class="caught-hud" aria-label="획득한 아이템 수량">
+    <div class="caught-header">
+      <span class="caught-title">획득 수량</span>
+      <span id="caughtTotalPill" class="caught-total-pill">총 0개</span>
+    </div>
+    <div id="caughtList" class="caught-list"></div>
+  </section>
+
+  <!-- =========================================================
+       CENTER-BOTTOM KINETIC STATUS BANNER
+       ========================================================= -->
+  <div id="phaseBanner" class="phase-banner">
+    <span id="phaseDot" class="phase-dot"></span>
+    <span id="phaseText">조이스틱으로 조준 후 <strong>C (아래 노랑)</strong> 버튼을 눌러 집게를 내리세요!</span>
+  </div>
+
+  <!-- =========================================================
+       BOTTOM-RIGHT LIVE MINI FUNDUINO V1.A CONTROLLER HUD
+       ========================================================= -->
+  <section id="shieldHud" class="shield-hud" aria-label="실시간 아두이노 조종기 상태">
+    <div class="shield-header">
+      <div class="shield-title-wrap">
+        <span class="pcb-led"></span>
+        <span class="shield-title">조종기</span>
+      </div>
+      <button id="toggleShieldBtn" class="shield-min-btn" title="접기/펼치기">+</button>
+    </div>
+    <div class="shield-body collapsed" id="shieldBody">
+      <div class="mini-pcb">
+        <div class="mini-stick-zone">
+          <canvas id="miniStickCanvas" width="96" height="96"></canvas>
+          <button class="mini-tag" data-vbtn="K" title="시점 전환 (K)">K 시점</button>
+        </div>
+
+        <div class="mini-mid-zone">
+          <button class="mini-small" id="hudBtnF" data-vbtn="F" title="집게 3발 회전 (F)">
+            <strong>F</strong><span>회전</span>
+          </button>
+          <button class="mini-small" id="hudBtnE" data-vbtn="E" title="새 인형 리필 (E)">
+            <strong>E</strong><span>리필</span>
+          </button>
+        </div>
+
+        <div class="mini-diamond">
+          <button class="mini-round yellow pos-a" id="hudBtnA" data-vbtn="A" title="코인 투입 (A)">
+            <strong>A</strong><span>코인</span>
+          </button>
+          <button class="mini-round blue pos-d" id="hudBtnD" data-vbtn="D" title="좌회전/정면 (D)">
+            <strong>D</strong><span>좌뷰</span>
+          </button>
+          <button class="mini-round blue pos-b" id="hudBtnB" data-vbtn="B" title="우회전/측면 (B)">
+            <strong>B</strong><span>우뷰</span>
+          </button>
+          <button class="mini-round yellow pos-c" id="hudBtnC" data-vbtn="C" title="집게 내리기/잡기 (C)">
+            <strong>C</strong><span>집기</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       BESPOKE 3D-PORTRAIT WIN CELEBRATION MODAL
+       ========================================================= -->
+  <div id="winModal" class="win-modal hidden">
+    <div class="win-card">
+      <div class="win-rays"></div>
+      <div class="win-top-row">
+        <span id="winRarity" class="rarity-badge">RARE</span>
+        <span id="winNewTag" class="new-badge hidden">NEW!</span>
+      </div>
+      <div class="win-portrait-wrap">
+        <img id="winPortrait" class="win-portrait" alt="획득 상품" />
+      </div>
+      <h2 id="winTitle">허니 곰돌이</h2>
+      <p id="winSub" class="win-sub">+100 PTS</p>
+      <button id="winDismissBtn" class="win-btn">계속 플레이 (A / C)</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       CAUGHT QUANTITY DETAIL DRAWER (획득 내역)
+       ========================================================= -->
+  <aside id="collectionDrawer" class="panel drawer hidden">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title-wrap">
+          <span class="panel-accent green"></span>
+          <strong>획득 수량 내역</strong>
+        </div>
+        <div id="collectionSummary" class="drawer-sub">총 0개 획득</div>
+      </div>
+      <button id="closeCollectionBtn" class="x-btn" aria-label="닫기">✕</button>
+    </div>
+    <div class="dex-progress-wrap">
+      <div id="dexProgressBar" class="dex-progress-fill" style="width: 0%"></div>
+    </div>
+    <div id="collectionGrid" class="collection-grid"></div>
+  </aside>
+
+</body>
+</html>
