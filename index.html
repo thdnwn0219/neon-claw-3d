@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEON CLAW 3D — 아두이노 조종기 3D 인형뽑기</title>
-  <script type="module" crossorigin src="./assets/index-BdEC58WU.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Sdus-ISf.css">
+  <script type="module" crossorigin src="./assets/index-BcrqOQvs.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BDD-M-7R.css">
 </head>
 <body>
   <div id="viewport"></div>
@@ -383,10 +383,62 @@
        FESTIVAL BOOTH OVERLAY (START -> RANK SELECT -> FINAL RESULT)
        ========================================================= -->
   <div id="boothOverlay" class="booth-overlay">
-    <!-- Stage 1: Start Only -->
+    <!-- Stage 1: Controller Guide + Start -->
     <div id="boothTitleView" class="booth-card booth-title-card">
+      <div class="guide-head">조종기 조작 안내</div>
+
+      <div class="ctrl-diagram" aria-label="Funduino 조종기 조작 안내">
+        <!-- Left: Analog Stick -->
+        <div class="cd-left">
+          <div class="cd-stick-ring">
+            <span class="cd-arrow up">▲</span>
+            <span class="cd-arrow down">▼</span>
+            <span class="cd-arrow left">◀</span>
+            <span class="cd-arrow right">▶</span>
+            <div id="guideStickKnob" class="cd-stick-knob"></div>
+          </div>
+          <div class="cd-caption">
+            <strong>조이스틱</strong>
+            <span>크레인 이동 · 메뉴 선택</span>
+          </div>
+          <div class="cd-sub-pill" id="guideBtnK">누르기(K) · 시점 전환</div>
+        </div>
+
+        <!-- Middle: Small Button F -->
+        <div class="cd-mid">
+          <div class="cd-small-btn" id="guideBtnF">F</div>
+          <span class="cd-small-lbl">집게 회전</span>
+        </div>
+
+        <!-- Right: 4-Button Diamond -->
+        <div class="cd-right">
+          <div class="cd-diamond">
+            <div class="cd-btn yellow pos-a" id="guideBtnA">
+              <strong>A</strong>
+              <span>확인</span>
+            </div>
+            <div class="cd-btn blue pos-d" id="guideBtnD">
+              <strong>D</strong>
+              <span>좌뷰</span>
+            </div>
+            <div class="cd-btn blue pos-b" id="guideBtnB">
+              <strong>B</strong>
+              <span>우뷰</span>
+            </div>
+            <div class="cd-btn yellow highlight pos-c" id="guideBtnC">
+              <strong>C</strong>
+              <span>집기</span>
+            </div>
+          </div>
+          <div class="cd-caption">
+            <strong>C (아래 노랑)</strong>
+            <span>집게 내리기 · 즉시 집기</span>
+          </div>
+        </div>
+      </div>
+
       <button id="boothStartBtn" class="booth-primary-btn">뽑기 시작</button>
-      <p class="booth-hint">조종기 C 버튼 또는 클릭</p>
+      <p class="booth-hint">조종기 <strong>C</strong> 버튼 또는 클릭해서 시작하세요</p>
     </div>
 
     <!-- Stage 2: Rank Selection (Top 3 = 3 tries, Outside Top 3 = 1 try) -->
