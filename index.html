@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEON CLAW 3D — 아두이노 조종기 3D 인형뽑기</title>
-  <script type="module" crossorigin src="./assets/index-CaiqhTVw.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DhWJY2mI.css">
+  <script type="module" crossorigin src="./assets/index-BdEC58WU.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Sdus-ISf.css">
 </head>
 <body>
   <div id="viewport"></div>
@@ -30,8 +30,8 @@
     <!-- Center: Precision Beveled Arcade Scoreboard -->
     <div class="scoreboard">
       <div class="sb-cell">
-        <span class="sb-label">CREDIT</span>
-        <span id="hudCredits" class="sb-val gold">05</span>
+        <span class="sb-label">기회</span>
+        <span id="hudCredits" class="sb-val gold">03</span>
       </div>
       <div class="sb-divider"></div>
       <div class="sb-cell sb-timer-cell">
@@ -43,14 +43,14 @@
           <span id="hudTimer" class="ring-val">35</span>
         </div>
       </div>
-      <div class="sb-divider"></div>
-      <div class="sb-cell">
+      <div id="scoreDivider" class="sb-divider"></div>
+      <div id="scoreCell" class="sb-cell">
         <span class="sb-label">SCORE</span>
         <span id="hudScore" class="sb-val pink">0</span>
       </div>
       <div class="sb-divider"></div>
-      <button id="openCollectionBtn" class="sb-cell sb-btn" title="획득 수량 상세 내역 열기">
-        <span class="sb-label">획득</span>
+      <button id="openCollectionBtn" class="sb-cell sb-btn" title="획득 간식 수량">
+        <span class="sb-label">간식</span>
         <span id="hudDex" class="sb-val green">0개</span>
       </button>
     </div>
@@ -378,6 +378,43 @@
     </div>
     <div id="collectionGrid" class="collection-grid"></div>
   </aside>
+
+  <!-- =========================================================
+       FESTIVAL BOOTH OVERLAY (START -> RANK SELECT -> FINAL RESULT)
+       ========================================================= -->
+  <div id="boothOverlay" class="booth-overlay">
+    <!-- Stage 1: Start Only -->
+    <div id="boothTitleView" class="booth-card booth-title-card">
+      <button id="boothStartBtn" class="booth-primary-btn">뽑기 시작</button>
+      <p class="booth-hint">조종기 C 버튼 또는 클릭</p>
+    </div>
+
+    <!-- Stage 2: Rank Selection (Top 3 = 3 tries, Outside Top 3 = 1 try) -->
+    <div id="boothRankView" class="booth-card booth-rank-card hidden">
+      <h2 class="booth-heading">순위를 선택하세요</h2>
+      <div class="rank-grid">
+        <button id="rankTop3Btn" class="rank-option selected" data-rank="top3">
+          <span class="rank-title">3등 안에</span>
+          <span class="rank-sub">뽑기 3번</span>
+        </button>
+        <button id="rankOutsideBtn" class="rank-option" data-rank="outside">
+          <span class="rank-title">3등 밖에</span>
+          <span class="rank-sub">뽑기 1번</span>
+        </button>
+      </div>
+      <p class="booth-hint">조이스틱 좌 · 우로 선택 후 C 버튼</p>
+    </div>
+
+    <!-- Stage 3: Final Snack Count Result -->
+    <div id="boothResultView" class="booth-card booth-result-card hidden">
+      <span id="resultModeBadge" class="result-badge">3등 안에 · 3회 완료</span>
+      <div class="result-label">최종 획득 간식</div>
+      <div id="resultTotalCount" class="result-total">0개</div>
+      <div id="resultBreakdown" class="result-breakdown"></div>
+      <button id="boothRestartBtn" class="booth-primary-btn">처음으로</button>
+      <p class="booth-hint">조종기 C 버튼 또는 클릭</p>
+    </div>
+  </div>
 
 </body>
 </html>
